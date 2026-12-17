@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>線上捏陶｜無印簡約 × 手工網點拼貼拉坯工坊</title>
+    <!-- 引入 Tailwind CSS 與 Google Fonts (思源宋體與思源黑體) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           全站共用設計系統 (模擬外部 style.css 統一管理色彩、字體、網點動效與導覽)
+           ========================================================================== */
+        :root {
+            /* 無印良品極簡色系 + 參考圖片手工陶藝色盤 */
+            --bg-paper: #F7F5F0;         /* 溫潤和紙米白 */
+            --bg-card: #FFFFFF;          /* 拼貼純白紙卡 */
+            --grid-line: #E6E2D8;        /* 方格筆記細線 */
+            --terracotta: #C2592A;       /* 標誌性紅褐陶土描邊 */
+            --terracotta-dark: #8C3B19;  /* 深焙赤陶色 */
+            --glaze-celadon: #A8C3BC;    /* 粉青釉色 */
+            --glaze-moss: #4E6E4F;       /* 苔綠釉色 */
+            --glaze-ochre: #C89D66;      /* 黃褐落灰色 */
+            --glaze-charcoal: #363431;   /* 炭黑釉與主文字色 */
+            --ink-muted: #757068;        /* 溫潤灰褐副標 */
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-paper);
+            /* 方格紙底紋 */
+            background-image: 
+                linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+            background-size: 28px 28px;
+            color: var(--glaze-charcoal);
+            font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .serif-font {
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        /* ==========================================================================
+           《蜘蛛人：新宇宙》風格：持續抽幀切換的紙張半色調網點層 (Halftone Stop-Motion)
+           ========================================================================== */
+        .spiderverse-paper-dots {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 35;
+            opacity: 0.34;
+            background-image: 
+                radial-gradient(var(--terracotta) 1.25px, transparent 1.25px),
+                radial-gradient(var(--glaze-charcoal) 1px, transparent 1px);
+            background-size: 22px 22px, 34px 34px;
+            background-position: 0 0, 11px 15px;
+            /* 使用 steps(1) 創造逐格動畫（12fps 抽幀）的紙張網點跳動感 */
+            animation: halftoneJitter 0.55s steps(1) infinite;
+            mix-blend-mode: multiply;
+        }
+
+        @keyframes halftoneJitter {
+            0% {
+                background-position: 0px 0px, 11px 15px;
+                background-size: 22px 22px, 34px 34px;
+                opacity: 0.32;
+            }
+            25% {
+                background-position: 5px -4px, 17px 9px;
+                background-size: 24px 24px, 32px 32px;
+                opacity: 0.38;
+            }
+            50% {
+                background-position: -4px 6px, 8px 21px;
+                background-size: 21px 21px, 36px 36px;
+                opacity: 0.30;
+            }
+            75% {
+                background-position: 3px 3px, 14px 12px;
+                background-size: 23px 23px, 33px 33px;
+                opacity: 0.36;
+            }
+        }
+
+        /* 頁面切換時的瞬閃網點轉場遮罩 */
+        #comic-dot-flash {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 90;
+            opacity: 0;
+            background-image: radial-gradient(var(--terracotta) 2.5px, transparent 2.5px);
+            background-size: 14px 14px;
+            background-color: rgba(247, 245, 240, 0.45);
+            transition: opacity 0.15s steps(2);
+        }
+
+        #comic-dot-flash.active {
+            opacity: 1;
+        }
+
+        /* 手工拼貼紙片卡片 (微幅抽幀律動與色差錯位邊框) */
+        .collage-card {
+            background-color: var(--bg-card);
+            border: 1.5px solid #DCD7CD;
+            box-shadow: 4px 4px 0px rgba(54, 52, 49, 0.1), -1.5px -1.5px 0px rgba(194, 89, 42, 0.18);
+            border-radius: 3px;
+            position: relative;
+            transition: transform 0.15s steps(2), box-shadow 0.15s steps(2);
+        }
+
+        .collage-card:hover {
+            transform: translate(-1px, -2px) rotate(-0.25deg);
+            box-shadow: 6px 6px 0px rgba(194, 89, 42, 0.22), -2px -2px 0px rgba(168, 195, 188, 0.45);
+        }
+
+        /* 和紙膠帶裝飾 */
+        .washi-tape {
+            position: absolute;
+            top: -11px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-1.8deg);
+            width: 86px;
+            height: 22px;
+            background-color: rgba(168, 195, 188, 0.62);
+            background-image: radial-gradient(rgba(194, 89, 42, 0.35) 1px, transparent 1px);
+            background-size: 6px 6px;
+            border-left: 1px dashed rgba(255,255,255,0.7);
+            border-right: 1px dashed rgba(255,255,255,0.7);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* 陶土手繪不規則粗邊濾鏡 */
+        .clay-rough-edge {
+            filter: url(#clay-filter);
+        }
+
+        /* 無印良品極簡按鈕 */
+        .muji-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1.4rem;
+            font-size: 0.92rem;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            border-radius: 2px;
+            border: 1.5px solid var(--glaze-charcoal);
+            background-color: var(--bg-card);
+            color: var(--glaze-charcoal);
+            cursor: pointer;
+            transition: all 0.15s steps(2);
+            user-select: none;
+        }
+
+        .muji-btn:hover {
+            background-color: var(--glaze-charcoal);
+            color: var(--bg-paper);
+            transform: translateY(-1px);
+        }
+
+        .muji-btn-primary {
+            background-color: var(--terracotta);
+            border-color: var(--terracotta);
+            color: #FFFFFF;
+        }
+
+        .muji-btn-primary:hover {
+            background-color: var(--terracotta-dark);
+            border-color: var(--terracotta-dark);
+            color: #FFFFFF;
+        }
+
+        /* 全站統一導覽列 */
+        .site-nav {
+            background-color: rgba(247, 245, 240, 0.92);
+            backdrop-filter: blur(8px);
+            border-bottom: 1.5px solid #DCD7CD;
+            position: sticky;
+            top: 0;
+            z-index: 45;
+        }
+
+        .nav-link {
+            position: relative;
+            padding: 0.5rem 0.25rem;
+            font-size: 0.92rem;
+            letter-spacing: 0.08em;
+            color: var(--ink-muted);
+            transition: color 0.15s ease;
+            cursor: pointer;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--terracotta);
+            font-weight: 600;
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2.5px;
+            background-color: var(--terracotta);
+        }
+
+        /* 頁面切換容器 */
+        .page-section {
+            display: none;
+            animation: stopMotionEnter 0.36s steps(4) forwards;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        @keyframes stopMotionEnter {
+            0% { opacity: 0; transform: translateY(14px) scale(0.99); }
+            50% { opacity: 0.65; transform: translateY(5px) scale(0.995); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ==========================================================================
+           第一頁：滾輪下滾開窯互動遮罩 (Kiln Lid Scroll Intro)
+           ========================================================================== */
+        #kiln-intro-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            pointer-events: auto;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        #kiln-intro-overlay.opened {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .kiln-lid-top, .kiln-lid-bottom {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background-color: #292522;
+            /* 窯磚與半色調網點質感 */
+            background-image: 
+                radial-gradient(rgba(194, 89, 42, 0.28) 1.8px, transparent 1.8px),
+                radial-gradient(rgba(200, 157, 102, 0.18) 1.2px, transparent 1.2px);
+            background-size: 20px 20px, 12px 12px;
+            background-position: 0 0, 6px 8px;
+            transition: transform 0.1s ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .kiln-lid-top {
+            top: 0;
+            border-bottom: 6px solid var(--terracotta);
+            align-items: flex-end;
+            padding-bottom: 2.2rem;
+        }
+
+        .kiln-lid-bottom {
+            bottom: 0;
+            border-top: 6px solid var(--terracotta);
+            align-items: flex-start;
+            padding-top: 2.2rem;
+        }
+
+        #kiln-glow-seam {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            transform: translateY(-50%);
+            background: radial-gradient(circle, #FFB074 0%, #C2592A 60%, transparent 100%);
+            box-shadow: 0 0 32px 10px rgba(255, 138, 61, 0.7);
+            z-index: 102;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        /* 控制板滑桿 */
+        input[type="range"].muji-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 4px;
+            background: #DCD7CD;
+            border-radius: 2px;
+            outline: none;
+        }
+
+        input[type="range"].muji-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--terracotta);
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        input[type="range"].muji-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* 窯燒等級印章 */
+        .rank-stamp {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 68px;
+            height: 68px;
+            border: 3px solid var(--terracotta);
+            color: var(--terracotta);
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 700;
+            font-size: 1.85rem;
+            border-radius: 6px;
+            transform: rotate(-6deg);
+            background-color: rgba(255, 255, 255, 0.95);
+            box-shadow: 3px 3px 0px rgba(194, 89, 42, 0.22);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SVG 濾鏡：營造參考圖片的手工粗陶邊緣質感 -->
+    <svg width="0" height="0" class="hidden" aria-hidden="true">
+        <defs>
+            <filter id="clay-filter" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.065" numOctaves="3" result="noise" />
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.5" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- 《蜘蛛人：新宇宙》風格：持續抽幀跳動的半色調紙張網點疊層 -->
+    <div class="spiderverse-paper-dots" aria-hidden="true"></div>
+    <!-- 頁面切換瞬間網點閃現層 -->
+    <div id="comic-dot-flash" aria-hidden="true"></div>
+
+    <!-- ==========================================================================
+         開窯過場互動層 (第一頁入口：滾輪下滾開啟窯蓋，浮現入口首頁)
+         ========================================================================== -->
+    <div id="kiln-intro-overlay" role="dialog" aria-label="滾輪下滾開啟窯蓋">
+        <div id="kiln-glow-seam"></div>
+        
+        <!-- 上窯蓋 -->
+        <div class="kiln-lid-top" id="kiln-lid-top">
+            <div class="text-center px-6 max-w-lg">
+                <!-- 手工拼貼陶器群剪影 (致敬參考圖片的拼貼質感) -->
+                <svg class="w-52 h-16 mx-auto mb-4 clay-rough-edge" viewBox="0 0 240 65">
+                    <path d="M25,58 L42,14 L198,14 L215,58 Z" fill="#C2592A" />
+                    <g fill="#4E6E4F">
+                        <rect x="48" y="19" width="14" height="10" rx="2"/>
+                        <rect x="68" y="19" width="14" height="10" rx="2"/>
+                        <rect x="88" y="19" width="14" height="10" rx="2"/>
+                        <rect x="108" y="19" width="14" height="10" rx="2"/>
+                        <rect x="128" y="19" width="14" height="10" rx="2"/>
+                        <rect x="148" y="19" width="14" height="10" rx="2"/>
+                        <rect x="168" y="19" width="14" height="10" rx="2"/>
+                        <rect x="40" y="34" width="15" height="11" rx="2"/>
+                        <rect x="62" y="34" width="15" height="11" rx="2"/>
+                        <rect x="84" y="34" width="15" height="11" rx="2"/>
+                        <rect x="106" y="34" width="15" height="11" rx="2"/>
+                        <rect x="128" y="34" width="15" height="11" rx="2"/>
+                        <rect x="150" y="34" width="15" height="11" rx="2"/>
+                        <rect x="172" y="34" width="15" height="11" rx="2"/>
+                    </g>
+                </svg>
+                <p class="text-xs tracking-[0.35em] text-[#C89D66] uppercase mb-2">ONLINE POTTERY STUDIO</p>
+                <h1 class="text-3xl sm:text-4xl font-bold text-[#F7F5F0] tracking-[0.25em]">線 上 捏 陶</h1>
+            </div>
+        </div>
+
+        <!-- 下窯蓋 -->
+        <div class="kiln-lid-bottom" id="kiln-lid-bottom">
+            <div class="text-center px-6">
+                <p class="text-[#DCD7CD] text-sm tracking-[0.18em] mb-4">窯火已歇，陶器靜待出爐 · 請向下滾動滾輪打開窯蓋</p>
+                
+                <!-- 開窯進度條 -->
+                <div class="w-56 h-1.5 bg-[#463F3A] mx-auto rounded-full overflow-hidden mb-5">
+                    <div id="kiln-progress-bar" class="h-full bg-[#C2592A] w-0 transition-all duration-100"></div>
+                </div>
+
+                <div class="flex flex-col items-center gap-3">
+                    <span class="text-xs text-[#A8C3BC] tracking-widest animate-bounce">↓ 滑鼠滾輪下滾開啟窯蓋 (Scroll Down) ↓</span>
+                    <button onclick="openKilnImmediately()" class="mt-2 text-xs text-[#C89D66] underline underline-offset-4 hover:text-white transition cursor-pointer">
+                        或直接推開窯蓋進入首頁
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         全站統一導覽列 (四個頁面順暢跳轉)
+         ========================================================================== -->
+    <header class="site-nav">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- 品牌 Logo (手繪紅褐粗邊粉青落灰陶罐) -->
+            <a onclick="navigateTo('page-home')" class="flex items-center gap-3 cursor-pointer group">
+                <div class="w-10 h-10 flex items-center justify-center group-hover:rotate-3 transition">
+                    <svg class="w-10 h-10" viewBox="0 0 100 100" aria-hidden="true">
+                        <defs>
+                            <clipPath id="logo-pot-clip">
+                                <path d="M22,18 Q50,11 78,18 L75,28 L82,42 L86,57 L74,73 L68,85 Q50,89 32,85 L26,73 L14,57 L18,42 L25,28 Z" />
+                            </clipPath>
+                        </defs>
+                        <!-- 陶罐主體底色 -->
+                        <path d="M22,18 Q50,11 78,18 L75,28 L82,42 L86,57 L74,73 L68,85 Q50,89 32,85 L26,73 L14,57 L18,42 L25,28 Z" fill="#A8C3BC" />
+                        
+                        <!-- 內部陰影、斜線筆觸與落灰點點 -->
+                        <g clip-path="url(#logo-pot-clip)">
+                            <!-- 右半部略深色調與手繪細橫斜線 -->
+                            <rect x="50" y="15" width="40" height="75" fill="#92B0A8" opacity="0.55" />
+                            <g stroke="#7A9991" stroke-width="1.2" opacity="0.55">
+                                <line x1="50" y1="24" x2="88" y2="27" />
+                                <line x1="50" y1="31" x2="88" y2="34" />
+                                <line x1="50" y1="38" x2="88" y2="41" />
+                                <line x1="50" y1="45" x2="88" y2="48" />
+                                <line x1="50" y1="52" x2="88" y2="55" />
+                                <line x1="50" y1="59" x2="88" y2="62" />
+                                <line x1="50" y1="66" x2="88" y2="69" />
+                                <line x1="50" y1="73" x2="88" y2="76" />
+                                <line x1="50" y1="80" x2="88" y2="83" />
+                            </g>
+                            <!-- 礦物落灰深褐斑點 -->
+                            <g fill="#8C6249">
+                                <circle cx="31" cy="29" r="2" />
+                                <circle cx="41" cy="34" r="2.2" />
+                                <circle cx="36" cy="41" r="1.5" />
+                                <circle cx="47" cy="48" r="2.2" />
+                                <circle cx="49" cy="56" r="2" />
+                                <circle cx="27" cy="60" r="2.2" />
+                                <circle cx="42" cy="66" r="2" />
+                                <circle cx="51" cy="70" r="2.1" />
+                                <circle cx="29" cy="78" r="2.2" />
+                                <circle cx="45" cy="80" r="2.1" />
+                                <circle cx="56" cy="81" r="2.2" />
+                                <circle cx="67" cy="36" r="1.7" />
+                                <circle cx="60" cy="44" r="1.6" />
+                                <circle cx="71" cy="60" r="2.1" />
+                            </g>
+                            <!-- 細微白釉星點 -->
+                            <g fill="#F7F5F0" opacity="0.85">
+                                <circle cx="44" cy="52" r="1.2" />
+                                <circle cx="39" cy="54" r="1.1" />
+                                <circle cx="55" cy="72" r="1.3" />
+                                <circle cx="64" cy="25" r="1.2" />
+                            </g>
+                        </g>
+
+                        <!-- 罐口內部深青橢圓 -->
+                        <ellipse cx="50" cy="19" rx="25" ry="5.5" fill="#6F8C84" />
+
+                        <!-- 紅褐色手繪不規則粗外框 -->
+                        <path d="M22,18 Q50,11 78,18 L75,28 L82,42 L86,57 L74,73 L68,85 Q50,89 32,85 L26,73 L14,57 L18,42 L25,28 Z" fill="none" stroke="#C2592A" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <div>
+                    <span class="serif-font font-bold text-lg tracking-[0.18em] text-[#363431] block leading-none">線上捏陶</span>
+                    <span class="text-[10px] tracking-[0.14em] text-[#757068] block mt-0.5">ONLINE POTTERY CRAFT</span>
+                </div>
+            </a>
+
+            <!-- 導覽列超連結 -->
+            <nav class="flex items-center gap-4 sm:gap-8" aria-label="主導覽列">
+                <a onclick="navigateTo('page-home')" id="nav-page-home" class="nav-link active">01. 工藝首頁</a>
+                <a onclick="navigateTo('page-wheel')" id="nav-page-wheel" class="nav-link">02. 線上拉坯</a>
+                <a onclick="navigateTo('page-journal')" id="nav-page-journal" class="nav-link">03. 字跡紀錄</a>
+                <a onclick="navigateTo('page-gallery')" id="nav-page-gallery" class="nav-link">04. 典藏匯出</a>
+            </nav>
+
+            <!-- 重溫開窯按鈕 -->
+            <button onclick="resetKilnIntro()" title="重新觀看滾輪開窯動畫" class="hidden md:inline-flex items-center gap-1.5 text-xs text-[#757068] hover:text-[#C2592A] border border-[#DCD7CD] px-2.5 py-1.5 rounded bg-white/80 transition cursor-pointer">
+                <span>🔥 重溫開窯</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 訊息提示框 (取代 alert) -->
+    <div id="toast-box" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-[#363431] text-[#F7F5F0] px-5 py-3 rounded shadow-lg border-l-4 border-[#C2592A] text-sm tracking-wider flex items-center gap-2">
+            <span id="toast-icon">✨</span>
+            <span id="toast-msg">提示訊息</span>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         主要內容區 (四個完整頁面)
+         ========================================================================== -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 min-h-[calc(100vh-4rem)] relative z-20">
+
+        <!-- ======================================================================
+             第一頁：入口首頁 (index.html - 介紹線上捏陶網站與捏陶到燒窯到成品的過程)
+             ====================================================================== -->
+        <section id="page-home" class="page-section active">
+            <!-- Hero 主視覺拼貼區 -->
+            <div class="collage-card p-6 sm:p-10 mb-12">
+                <div class="washi-tape"></div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="inline-block px-3 py-1 bg-[#F7F5F0] border border-[#DCD7CD] text-xs tracking-[0.2em] text-[#C2592A]">
+                            無印極簡 × 手工網點拼貼 × 互動陶藝
+                        </div>
+                        <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold leading-snug tracking-wide text-[#363431]">
+                            在紙張網點與陶土之間，<br>捏塑獨一無二的日常器物。
+                        </h1>
+                        <p class="text-[#59544D] leading-relaxed text-sm sm:text-base font-light">
+                            「線上捏陶」是一座結合無印良品極簡美學與手工拼貼質感的數位拉坯工坊。在這裡，任何人都能用滑鼠或控制板自由推拉陶土、調配礦物釉色，並透過「陶藝審美之眼」見證器物歷經高溫窯燒後的專屬評級與落款印記。
+                        </p>
+                        <div class="pt-2 flex flex-wrap gap-4">
+                            <button onclick="navigateTo('page-wheel')" class="muji-btn muji-btn-primary">
+                                <span>進入拉坯轉盤捏陶</span>
+                                <span>→</span>
+                            </button>
+                            <button onclick="document.getElementById('craft-process').scrollIntoView({behavior:'smooth'})" class="muji-btn">
+                                <span>探索捏陶到燒窯過程</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 右側：手工拼貼陶器集 (只呈現做完出爐的陶器，固定四格) -->
+                    <div class="lg:col-span-5 bg-[#F7F5F0] p-5 rounded border border-[#E6E2D8] relative">
+                        <div class="text-[11px] text-[#757068] tracking-widest mb-3 flex justify-between items-center">
+                            <span>POTTERY COLLAGE // 器物手繪採集</span>
+                            <span>FIG. 01 - 04</span>
+                        </div>
+                        <div id="home-pottery-collage" class="grid grid-cols-2 gap-4">
+                            <!-- 由 JavaScript 動態渲染做完出爐的陶器（固定四格） -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 現實中「捏陶到燒窯到成品」的六道工藝流程 -->
+            <div id="craft-process" class="mb-12">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 border-b border-[#DCD7CD] pb-4">
+                    <div>
+                        <span class="text-xs tracking-[0.25em] text-[#C2592A] block mb-1">FROM CLAY TO KILN</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-[#363431]">從捏陶、燒窯到成品的六道工序</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-[#757068] mt-2 sm:mt-0">雙手與火焰共同完成的時間藝術</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- 步驟 1 -->
+                    <div class="collage-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="serif-font text-2xl font-bold text-[#C2592A]">01. 練土揉泥</span>
+                            <span class="text-xs px-2 py-0.5 bg-[#F7F5F0] text-[#757068] border border-[#E6E2D8]">排除氣泡</span>
+                        </div>
+                        <p class="text-sm text-[#59544D] leading-relaxed">
+                            反覆推壓「菊花練土」，將陶土內部的微小空氣完全擠出，使土質軟硬與密度均勻。若土中殘留氣泡，高溫燒製時便會膨脹導致器物裂開。
+                        </p>
+                    </div>
+
+                    <!-- 步驟 2 -->
+                    <div class="collage-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="serif-font text-2xl font-bold text-[#C2592A]">02. 拉坯塑形</span>
+                            <span class="text-xs px-2 py-0.5 bg-[#F7F5F0] text-[#757068] border border-[#E6E2D8]">定中心與提拉</span>
+                        </div>
+                        <p class="text-sm text-[#59544D] leading-relaxed">
+                            將土團固定於旋轉轆轤正中央，雙手沾水貼合泥壁，透過指腹內外施力向上提拉，塑出器身的高低起伏、腹部弧度與口沿線條。
+                        </p>
+                    </div>
+
+                    <!-- 步驟 3 -->
+                    <div class="collage-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="serif-font text-2xl font-bold text-[#C2592A]">03. 陰乾修坯</span>
+                            <span class="text-xs px-2 py-0.5 bg-[#F7F5F0] text-[#757068] border border-[#E6E2D8]">刻下字跡落款</span>
+                        </div>
+                        <p class="text-sm text-[#59544D] leading-relaxed">
+                            待生坯陰乾至如皮革般的軟硬度後，倒扣於轉盤上修整底部圈足，讓器型更顯俐落輕盈，並於器底親手刻下創作者的字跡與日期。
+                        </p>
+                    </div>
+
+                    <!-- 步驟 4 -->
+                    <div class="collage-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="serif-font text-2xl font-bold text-[#C2592A]">04. 素燒初焙</span>
+                            <span class="text-xs px-2 py-0.5 bg-[#F7F5F0] text-[#757068] border border-[#E6E2D8]">800°C 素坯</span>
+                        </div>
+                        <p class="text-sm text-[#59544D] leading-relaxed">
+                            完全乾燥的陶坯送入窯中進行第一次低溫素燒。水分徹底蒸發後，陶土轉為帶有細微孔隙的紅褐素坯，準備迎接釉藥的附著。
+                        </p>
+                    </div>
+
+                    <!-- 步驟 5 -->
+                    <div class="collage-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="serif-font text-2xl font-bold text-[#C2592A]">05. 淋釉點彩</span>
+                            <span class="text-xs px-2 py-0.5 bg-[#F7F5F0] text-[#757068] border border-[#E6E2D8]">礦石與草木灰</span>
+                        </div>
+                        <p class="text-sm text-[#59544D] leading-relaxed">
+                            將天然礦石與草木灰研磨調配成釉水，以浸釉或筆刷塗抹於素坯表面。釉層的厚薄變化與鐵質斑點，將在火中化為獨一無二的表情。
+                        </p>
+                    </div>
+
+                    <!-- 步驟 6 -->
+                    <div class="collage-card p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="serif-font text-2xl font-bold text-[#C2592A]">06. 高溫釉燒</span>
+                            <span class="text-xs px-2 py-0.5 bg-[#F7F5F0] text-[#757068] border border-[#E6E2D8]">1230°C 成品出爐</span>
+                        </div>
+                        <p class="text-sm text-[#59544D] leading-relaxed">
+                            歷經超過 1200°C 的高溫淬鍊與數十小時冷卻，釉藥融化玻化並緊緊包裹陶胎。推開窯蓋取出成品的那一刻，便是製陶最動人的瞬間。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部引導條 -->
+            <footer class="collage-card p-6 bg-white/90 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-1 h-10 bg-[#C2592A]"></div>
+                    <div>
+                        <p class="font-bold text-sm tracking-wider text-[#363431]">線上捏陶 · 數位拉坯與窯燒體驗館</p>
+                        <p class="text-xs text-[#757068] mt-1">支援滑鼠拖曳與控制板微調 · 附審美之眼等級鑑定與拼貼海報匯出</p>
+                    </div>
+                </div>
+                <button onclick="navigateTo('page-wheel')" class="muji-btn muji-btn-primary text-xs">
+                    立即前往第二頁捏陶 →
+                </button>
+            </footer>
+        </section>
+
+        <!-- ======================================================================
+             第二頁：線上捏陶工坊 (滑鼠/控制板捏陶 + 眼睛結果評分與不同等級)
+             ====================================================================== -->
+        <section id="page-wheel" class="page-section">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-6 border-b border-[#DCD7CD] pb-4">
+                <div>
+                    <span class="text-xs tracking-[0.25em] text-[#C2592A] block mb-1">POTTERY WHEEL STUDIO</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-[#363431]">指尖拉坯與審美之眼評分</h2>
+                </div>
+                <p class="text-xs sm:text-sm text-[#757068] mt-2 md:mt-0">
+                    用滑鼠/觸控直接在陶土上拖曳塑形，或使用右側控制板調整高低與弧度
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- 左側：互動拉坯畫布區 -->
+                <div class="lg:col-span-7 collage-card p-4 sm:p-6 flex flex-col items-center">
+                    <div class="washi-tape"></div>
+                    <div class="w-full flex items-center justify-between text-xs text-[#757068] mb-3 px-1">
+                        <span id="wheel-status-text">轉盤運轉中 · 請按住陶土左右推拉或上下提拉</span>
+                        <span id="pot-dimensions-badge" class="font-mono bg-[#F7F5F0] px-2 py-0.5 border border-[#E6E2D8]">高 16.9cm / 口徑 13.4cm</span>
+                    </div>
+
+                    <!-- 拉坯互動 Canvas 容器 -->
+                    <div id="canvas-wrapper" class="w-full aspect-square max-h-[460px] bg-[#FAF8F5] border border-[#E6E2D8] rounded relative overflow-hidden cursor-grab active:cursor-grabbing touch-none">
+                        <canvas id="pottery-canvas" class="w-full h-full block"></canvas>
+                        
+                        <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur-xs px-2.5 py-1 rounded text-[11px] text-[#757068] border border-[#E6E2D8] pointer-events-none">
+                            💡 操作提示：滑鼠按住陶土兩側左右滑動可捏出曲線，上下滑動可調整高低
+                        </div>
+                    </div>
+
+                    <!-- 快速初坯造型參考 -->
+                    <div class="w-full mt-4 pt-3 border-t border-[#E6E2D8] flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs text-[#757068]">初坯造型參考：</span>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="applyPresetShape('bowl')" class="text-xs px-2.5 py-1 bg-[#F7F5F0] hover:bg-[#E6E2D8] border border-[#DCD7CD] rounded transition cursor-pointer">茶碗</button>
+                            <button onclick="applyPresetShape('vase')" class="text-xs px-2.5 py-1 bg-[#F7F5F0] hover:bg-[#E6E2D8] border border-[#DCD7CD] rounded transition cursor-pointer">長頸瓶</button>
+                            <button onclick="applyPresetShape('gourd')" class="text-xs px-2.5 py-1 bg-[#F7F5F0] hover:bg-[#E6E2D8] border border-[#DCD7CD] rounded transition cursor-pointer">葫蘆瓶</button>
+                            <button onclick="applyPresetShape('cup')" class="text-xs px-2.5 py-1 bg-[#F7F5F0] hover:bg-[#E6E2D8] border border-[#DCD7CD] rounded transition cursor-pointer">直筒杯</button>
+                            <button onclick="resetPotteryShape()" class="text-xs px-2.5 py-1 text-[#C2592A] hover:bg-[#C2592A]/10 border border-[#C2592A]/40 rounded transition cursor-pointer">↺ 重揉土團</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側：控制板與「眼睛結果評分」卡片 -->
+                <div class="lg:col-span-5 space-y-6">
+                    <!-- 控制板卡片 -->
+                    <div class="collage-card p-6 space-y-5">
+                        <h3 class="font-bold text-base tracking-wider border-b border-[#E6E2D8] pb-2 flex items-center justify-between">
+                            <span>拉坯參數控制板</span>
+                            <span class="text-xs font-normal text-[#757068]">CONTROL BOARD</span>
+                        </h3>
+
+                        <!-- 1. 器物高低控制 -->
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="ctrl-height" class="font-medium text-[#363431]">器物提拉高低</label>
+                                <span id="val-height" class="text-[#C2592A] font-mono">65%</span>
+                            </div>
+                            <input type="range" id="ctrl-height" class="muji-slider" min="35" max="92" value="65" oninput="updateFromControls()">
+                        </div>
+
+                        <!-- 2. 器腹寬窄弧度 -->
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="ctrl-belly" class="font-medium text-[#363431]">器腹飽滿弧度</label>
+                                <span id="val-belly" class="text-[#C2592A] font-mono">0</span>
+                            </div>
+                            <input type="range" id="ctrl-belly" class="muji-slider" min="-45" max="55" value="0" oninput="updateFromControls()">
+                        </div>
+
+                        <!-- 3. 口沿收斂/外撇 -->
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <label for="ctrl-rim" class="font-medium text-[#363431]">口沿收放角度</label>
+                                <span id="val-rim" class="text-[#C2592A] font-mono">0</span>
+                            </div>
+                            <input type="range" id="ctrl-rim" class="muji-slider" min="-40" max="45" value="0" oninput="updateFromControls()">
+                        </div>
+
+                        <!-- 4. 手工網點釉色選擇 -->
+                        <div>
+                            <span class="block text-xs font-medium text-[#363431] mb-2">選擇礦物釉色（含手工網點落灰質感）</span>
+                            <div class="grid grid-cols-4 gap-2" id="glaze-selector">
+                                <button onclick="selectGlaze('celadon')" data-glaze="celadon" class="glaze-btn ring-2 ring-[#C2592A] p-2 bg-[#F7F5F0] rounded text-center cursor-pointer transition">
+                                    <span class="w-6 h-6 rounded-full bg-[#A8C3BC] border border-[#C2592A] block mx-auto mb-1"></span>
+                                    <span class="text-[11px] block">溫潤粉青</span>
+                                </button>
+                                <button onclick="selectGlaze('ochre')" data-glaze="ochre" class="glaze-btn p-2 bg-[#F7F5F0] rounded text-center cursor-pointer transition">
+                                    <span class="w-6 h-6 rounded-full bg-[#C89D66] border border-[#C2592A] block mx-auto mb-1"></span>
+                                    <span class="text-[11px] block">柴燒落灰</span>
+                                </button>
+                                <button onclick="selectGlaze('charcoal')" data-glaze="charcoal" class="glaze-btn p-2 bg-[#F7F5F0] rounded text-center cursor-pointer transition">
+                                    <span class="w-6 h-6 rounded-full bg-[#4A4843] border border-[#C2592A] block mx-auto mb-1"></span>
+                                    <span class="text-[11px] block">煙燻黑釉</span>
+                                </button>
+                                <button onclick="selectGlaze('moss')" data-glaze="moss" class="glaze-btn p-2 bg-[#F7F5F0] rounded text-center cursor-pointer transition">
+                                    <span class="w-6 h-6 rounded-full bg-[#5C7A58] border border-[#C2592A] block mx-auto mb-1"></span>
+                                    <span class="text-[11px] block">苔綠草灰</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 5. 器底字跡落款 -->
+                        <div>
+                            <label for="potter-signature" class="block text-xs font-medium text-[#363431] mb-1.5">器底落款字跡（自動登錄於第 03 頁紀錄）</label>
+                            <input type="text" id="potter-signature" maxlength="12" placeholder="寫下你的署名或器物命名（如：春日茶碗）" class="w-full text-xs px-3 py-2 bg-[#F7F5F0] border border-[#DCD7CD] rounded focus:outline-none focus:border-[#C2592A]">
+                        </div>
+
+                        <!-- 送入窯燒並啟動眼睛評分按鈕 -->
+                        <button onclick="fireInKiln()" id="fire-btn" class="w-full muji-btn muji-btn-primary py-3 text-base font-bold shadow-sm">
+                            <span>🔥 送入窯燒 · 眼睛鑑定等級</span>
+                        </button>
+                    </div>
+
+                    <!-- 窯燒結果與「審美之眼」評分卡片 -->
+                    <div id="kiln-result-card" class="collage-card p-6 hidden border-2 border-[#C2592A] bg-white">
+                        <div class="flex items-start justify-between gap-4 mb-4">
+                            <div>
+                                <span class="text-[11px] tracking-widest text-[#C2592A] font-bold block">EYE OF CRAFTSMANSHIP // 窯燒出爐鑑定</span>
+                                <h4 id="result-title" class="text-xl font-bold text-[#363431] mt-1">溫潤比例 · 手作茶碗</h4>
+                                <p id="result-score-text" class="text-xs text-[#757068] mt-0.5">綜合美學評分：92 分</p>
+                            </div>
+                            <!-- 等級印章 (SS / S / A / B / C) -->
+                            <div class="rank-stamp" id="result-rank-badge">S</div>
+                        </div>
+
+                        <!-- 動態眨眼「審美之眼」評析區塊 -->
+                        <div class="bg-[#F7F5F0] p-4 rounded border border-[#E6E2D8] mb-4">
+                            <div class="flex items-center gap-3 mb-2">
+                                <!-- 精緻手繪風格「審美之眼」SVG -->
+                                <svg class="w-9 h-6 shrink-0" viewBox="0 0 60 36">
+                                    <path d="M4,18 Q30,-2 56,18 Q30,38 4,18 Z" fill="#FFFFFF" stroke="#C2592A" stroke-width="3" stroke-linejoin="round"/>
+                                    <circle cx="30" cy="18" r="8" fill="#363431"/>
+                                    <circle cx="33" cy="15" r="2.5" fill="#FFFFFF"/>
+                                </svg>
+                                <span class="text-xs font-bold text-[#363431] tracking-wider">窯師之眼 · 結果評析：</span>
+                            </div>
+                            <p id="result-comment" class="text-xs text-[#59544D] leading-relaxed">
+                                器身弧線流暢自然，口沿收放得宜，紅褐陶土邊緣與網點釉色交融出極佳的手作韻味。
+                            </p>
+                        </div>
+
+                        <!-- 細項評分指標 -->
+                        <div class="space-y-2 text-xs mb-5">
+                            <div class="flex justify-between">
+                                <span class="text-[#757068]">器型曲線流暢度</span>
+                                <span id="metric-balance" class="font-mono font-medium">94%</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-[#757068]">高低與口徑比例</span>
+                                <span id="metric-proportion" class="font-mono font-medium">90%</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-[#757068]">網點釉色窯變韻味</span>
+                                <span id="metric-glaze" class="font-mono font-medium">92%</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="navigateTo('page-journal')" class="flex-1 muji-btn text-xs">
+                                查看字跡紀錄 →
+                            </button>
+                            <button onclick="navigateTo('page-gallery')" class="flex-1 muji-btn muji-btn-primary text-xs">
+                                前往儲存圖片 →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             第三頁：字跡捏過的陶藝紀錄 (附上完整日期時間、手寫落款與等級)
+             ====================================================================== -->
+        <section id="page-journal" class="page-section">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 border-b border-[#DCD7CD] pb-4">
+                <div>
+                    <span class="text-xs tracking-[0.25em] text-[#C2592A] block mb-1">HANDWRITING & POTTERY LOG</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-[#363431]">字跡與捏陶時間紀錄簿</h2>
+                </div>
+                <div class="flex items-center gap-3 mt-3 sm:mt-0">
+                    <span id="journal-count-badge" class="text-xs bg-white px-3 py-1.5 border border-[#DCD7CD] rounded text-[#757068]">
+                        共收錄 0 件作品紀錄
+                    </span>
+                    <button onclick="navigateTo('page-wheel')" class="muji-btn muji-btn-primary text-xs py-1.5 px-3">
+                        + 新增捏陶作品
+                    </button>
+                </div>
+            </div>
+
+            <!-- 紀錄時間軸列表 -->
+            <div id="journal-list" class="space-y-6">
+                <!-- 由 JavaScript 動態渲染 -->
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             第四頁：儲存圖片與其他功能 (拼貼海報下載、鑑賞文字複製、細節客製)
+             ====================================================================== -->
+        <section id="page-gallery" class="page-section">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 border-b border-[#DCD7CD] pb-4">
+                <div>
+                    <span class="text-xs tracking-[0.25em] text-[#C2592A] block mb-1">SAVE ARTWORK & POSTCARD</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-[#363431]">作品典藏與拼貼圖片儲存</h2>
+                </div>
+                <p class="text-xs sm:text-sm text-[#757068] mt-2 sm:mt-0">
+                    將你捏製的陶器合成为「線上捏陶」手工網點拼貼明信片並下載保存
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- 左側：拼貼明信片即時預覽與下載 -->
+                <div class="lg:col-span-7 collage-card p-6 flex flex-col items-center">
+                    <div class="washi-tape"></div>
+                    <div class="w-full flex justify-between items-center mb-3 text-xs text-[#757068]">
+                        <span>拼貼海報預覽 (含方格紙底紋、日期時間與等級印章)</span>
+                        <span id="export-target-name" class="font-bold text-[#C2592A]">目前選取：最新作品</span>
+                    </div>
+
+                    <!-- 高畫質海報合成 Canvas -->
+                    <div class="w-full max-w-[440px] border border-[#DCD7CD] shadow-md bg-white p-2">
+                        <canvas id="export-postcard-canvas" width="800" height="1000" class="w-full h-auto block"></canvas>
+                    </div>
+
+                    <div class="w-full max-w-[440px] mt-5 flex flex-wrap gap-3">
+                        <button onclick="downloadPostcardImage()" class="flex-1 muji-btn muji-btn-primary py-3">
+                            <span>📥 儲存陶器拼貼明信片 (.PNG)</span>
+                        </button>
+                        <button onclick="downloadTransparentPotteryPNG()" class="muji-btn py-3" title="下載透明背景的純陶器去背圖檔">
+                            <span>✨ 純陶器去背 (.PNG)</span>
+                        </button>
+                        <button onclick="copyShareSummary()" class="muji-btn py-3" title="複製作品鑑賞紀錄文字">
+                            <span>📋 複製鑑賞文字</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 右側：選擇作品與額外海報功能 -->
+                <div class="lg:col-span-5 space-y-6">
+                    <!-- 選擇要匯出的歷史作品 -->
+                    <div class="collage-card p-6">
+                        <h3 class="font-bold text-base tracking-wider border-b border-[#E6E2D8] pb-2 mb-4">
+                            選擇欲儲存圖片的陶藝作品
+                        </h3>
+                        <div id="gallery-selector-grid" class="grid grid-cols-3 gap-3 max-h-[280px] overflow-y-auto p-1">
+                            <!-- 動態縮圖選項 -->
+                        </div>
+                    </div>
+
+                    <!-- 額外工坊功能：明信片題字與印章切換 -->
+                    <div class="collage-card p-6 space-y-4">
+                        <h3 class="font-bold text-base tracking-wider border-b border-[#E6E2D8] pb-2">
+                            明信片題字與質感設定
+                        </h3>
+
+                        <div>
+                            <label for="postcard-note" class="block text-xs text-[#757068] mb-1">明信片手寫短句（最多 24 字）</label>
+                            <input type="text" id="postcard-note" maxlength="24" value="在慢下來的時光裡，用雙手捏一只溫潤的器物。" oninput="renderExportPostcard()" class="w-full text-xs px-3 py-2 bg-[#F7F5F0] border border-[#DCD7CD] rounded focus:outline-none focus:border-[#C2592A]">
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs pt-1">
+                            <span class="text-[#363431]">顯示手工拼貼頂部色塊裝飾</span>
+                            <input type="checkbox" id="toggle-roof-art" checked onchange="renderExportPostcard()" class="accent-[#C2592A] w-4 h-4 cursor-pointer">
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-[#363431]">顯示審美之眼等級紅印章</span>
+                            <input type="checkbox" id="toggle-rank-stamp" checked onchange="renderExportPostcard()" class="accent-[#C2592A] w-4 h-4 cursor-pointer">
+                        </div>
+
+                        <div class="pt-3 border-t border-[#E6E2D8] flex justify-between items-center">
+                            <span class="text-xs text-[#757068]">紀錄資料管理</span>
+                            <button onclick="clearCustomRecords()" class="text-xs text-[#8C3B19] hover:underline cursor-pointer">
+                                重置為預設示範典藏
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==========================================================================
+         核心互動邏輯腳本
+         ========================================================================== -->
+    <script>
+        /* ========================================================================
+           1. 全域狀態與釉色系統
+           ======================================================================== */
+        const GLAZE_PALETTES = {
+            celadon: {
+                name: '溫潤粉青',
+                base: '#A8C3BC',
+                shadow: '#739189',
+                highlight: '#D5E6E1',
+                speckle1: '#8C3B19',
+                speckle2: '#F2EFE9',
+                stroke: '#C2592A'
+            },
+            ochre: {
+                name: '柴燒落灰',
+                base: '#C89D66',
+                shadow: '#6E5338',
+                highlight: '#E6C79C',
+                speckle1: '#363431',
+                speckle2: '#A8C3BC',
+                stroke: '#C2592A'
+            },
+            charcoal: {
+                name: '煙燻黑釉',
+                base: '#5C5A54',
+                shadow: '#2E2D2A',
+                highlight: '#8E8B82',
+                speckle1: '#C89D66',
+                speckle2: '#D9D4C7',
+                stroke: '#C2592A'
+            },
+            moss: {
+                name: '苔綠草灰',
+                base: '#5C7A58',
+                shadow: '#364A33',
+                highlight: '#8FB08A',
+                speckle1: '#C2592A',
+                speckle2: '#E8DFC8',
+                stroke: '#C2592A'
+            }
+        };
+
+        const NUM_SEGMENTS = 20;
+        let currentRadii = [];
+        let potHeightRatio = 0.65;
+        let currentGlaze = 'celadon';
+        let wheelAngle = 0;
+        let isDraggingClay = false;
+        let lastPointerPos = null;
+
+        let potteryRecords = [];
+        let selectedExportId = null;
+
+        /* ========================================================================
+           2. 開窯過場動畫 (滾輪下滾 / 觸控滑動打開窯蓋)
+           ======================================================================== */
+        let kilnOpenProgress = 0;
+        let isKilnOpened = false;
+
+        function initKilnIntro() {
+            const overlay = document.getElementById('kiln-intro-overlay');
+            let touchStartY = 0;
+
+            window.addEventListener('wheel', (e) => {
+                if (isKilnOpened) return;
+                if (e.deltaY > 0) {
+                    advanceKilnOpening(e.deltaY * 0.18);
+                } else if (e.deltaY < 0 && kilnOpenProgress > 0) {
+                    advanceKilnOpening(e.deltaY * 0.12);
+                }
+            }, { passive: true });
+
+            overlay.addEventListener('touchstart', (e) => {
+                touchStartY = e.touches[0].clientY;
+            }, { passive: true });
+
+            overlay.addEventListener('touchmove', (e) => {
+                if (isKilnOpened) return;
+                const currentY = e.touches[0].clientY;
+                const delta = touchStartY - currentY;
+                if (delta > 0) {
+                    advanceKilnOpening(delta * 0.45);
+                    touchStartY = currentY;
+                }
+            }, { passive: true });
+        }
+
+        function advanceKilnOpening(delta) {
+            if (isKilnOpened) return;
+            kilnOpenProgress = Math.max(0, Math.min(100, kilnOpenProgress + delta));
+            
+            const topLid = document.getElementById('kiln-lid-top');
+            const bottomLid = document.getElementById('kiln-lid-bottom');
+            const progressBar = document.getElementById('kiln-progress-bar');
+            const seam = document.getElementById('kiln-glow-seam');
+
+            topLid.style.transform = `translateY(-${kilnOpenProgress}%)`;
+            bottomLid.style.transform = `translateY(${kilnOpenProgress}%)`;
+            progressBar.style.width = `${kilnOpenProgress}%`;
+            seam.style.opacity = Math.max(0, 1 - kilnOpenProgress / 40);
+
+            if (kilnOpenProgress >= 100) {
+                completeKilnOpening();
+            }
+        }
+
+        function openKilnImmediately() {
+            kilnOpenProgress = 100;
+            const topLid = document.getElementById('kiln-lid-top');
+            const bottomLid = document.getElementById('kiln-lid-bottom');
+            const progressBar = document.getElementById('kiln-progress-bar');
+            topLid.style.transition = 'transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)';
+            bottomLid.style.transition = 'transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)';
+            topLid.style.transform = 'translateY(-100%)';
+            bottomLid.style.transform = 'translateY(100%)';
+            progressBar.style.width = '100%';
+            setTimeout(completeKilnOpening, 500);
+        }
+
+        function completeKilnOpening() {
+            if (isKilnOpened) return;
+            isKilnOpened = true;
+            triggerComicDotFlash();
+            const overlay = document.getElementById('kiln-intro-overlay');
+            overlay.classList.add('opened');
+            showToast('窯蓋已開啟，歡迎進入「線上捏陶」工坊', '🏺');
+        }
+
+        function resetKilnIntro() {
+            isKilnOpened = false;
+            kilnOpenProgress = 0;
+            const overlay = document.getElementById('kiln-intro-overlay');
+            const topLid = document.getElementById('kiln-lid-top');
+            const bottomLid = document.getElementById('kiln-lid-bottom');
+            const progressBar = document.getElementById('kiln-progress-bar');
+            const seam = document.getElementById('kiln-glow-seam');
+
+            topLid.style.transition = 'transform 0.12s ease-out';
+            bottomLid.style.transition = 'transform 0.12s ease-out';
+            topLid.style.transform = 'translateY(0%)';
+            bottomLid.style.transform = 'translateY(0%)';
+            progressBar.style.width = '0%';
+            seam.style.opacity = '1';
+            overlay.classList.remove('opened');
+        }
+
+        /* ========================================================================
+           3. 多頁面無縫導覽切換 (附《新宇宙》網點閃現轉場)
+           ======================================================================== */
+        function triggerComicDotFlash() {
+            const flash = document.getElementById('comic-dot-flash');
+            if (!flash) return;
+            flash.classList.add('active');
+            setTimeout(() => {
+                flash.classList.remove('active');
+            }, 160);
+        }
+
+        function navigateTo(pageId) {
+            triggerComicDotFlash();
+
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+
+            const targetSec = document.getElementById(pageId);
+            const targetNav = document.getElementById('nav-' + pageId);
+            if (targetSec) targetSec.classList.add('active');
+            if (targetNav) targetNav.classList.add('active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (pageId === 'page-home') {
+                renderHomeCollage();
+            } else if (pageId === 'page-wheel') {
+                setTimeout(resizePotteryCanvas, 50);
+            } else if (pageId === 'page-journal') {
+                renderJournalList();
+            } else if (pageId === 'page-gallery') {
+                renderGalleryPage();
+            }
+        }
+
+        function showToast(message, icon = '✨') {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-msg').textContent = message;
+            document.getElementById('toast-icon').textContent = icon;
+            box.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                box.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        /* ========================================================================
+           4. 線上拉坯 Canvas 繪製與互動塑形
+           ======================================================================== */
+        function initPotteryShape() {
+            currentRadii = [];
+            for (let i = 0; i < NUM_SEGMENTS; i++) {
+                const t = i / (NUM_SEGMENTS - 1);
+                const r = 0.34 + Math.sin(t * Math.PI) * 0.14;
+                currentRadii.push(r);
+            }
+            potHeightRatio = 0.65;
+            syncSlidersWithRadii();
+        }
+
+        function applyPresetShape(type) {
+            currentRadii = [];
+            for (let i = 0; i < NUM_SEGMENTS; i++) {
+                const t = i / (NUM_SEGMENTS - 1);
+                let r = 0.4;
+                if (type === 'bowl') {
+                    r = 0.26 + Math.pow(t, 0.75) * 0.36;
+                    potHeightRatio = 0.48;
+                } else if (type === 'vase') {
+                    if (t < 0.55) {
+                        r = 0.30 + Math.sin((t / 0.55) * Math.PI) * 0.24;
+                    } else {
+                        r = 0.18 + ((t - 0.55) / 0.45) * 0.08;
+                    }
+                    potHeightRatio = 0.84;
+                } else if (type === 'gourd') {
+                    const wave = Math.sin(t * Math.PI * 2.1);
+                    r = 0.36 + wave * 0.15 - t * 0.08;
+                    potHeightRatio = 0.78;
+                } else if (type === 'cup') {
+                    r = 0.32 + Math.sin(t * Math.PI * 3) * 0.025 + t * 0.04;
+                    potHeightRatio = 0.58;
+                }
+                currentRadii.push(Math.max(0.16, Math.min(0.78, r)));
+            }
+            syncSlidersWithRadii();
+            updateDimensionsBadge();
+            showToast('已套用初坯器型，可繼續用滑鼠或控制板微調', '🏺');
+        }
+
+        function resetPotteryShape() {
+            initPotteryShape();
+            document.getElementById('kiln-result-card').classList.add('hidden');
+            updateDimensionsBadge();
+            showToast('已重新揉泥定中心', '↺');
+        }
+
+        let lastBellyVal = 0;
+        let lastRimVal = 0;
+
+        function syncSlidersWithRadii() {
+            document.getElementById('ctrl-height').value = Math.round(potHeightRatio * 100);
+            document.getElementById('val-height').textContent = Math.round(potHeightRatio * 100) + '%';
+            document.getElementById('ctrl-belly').value = 0;
+            document.getElementById('val-belly').textContent = '0';
+            document.getElementById('ctrl-rim').value = 0;
+            document.getElementById('val-rim').textContent = '0';
+            lastBellyVal = 0;
+            lastRimVal = 0;
+        }
+
+        function updateFromControls() {
+            const hVal = parseInt(document.getElementById('ctrl-height').value, 10);
+            const bVal = parseInt(document.getElementById('ctrl-belly').value, 10);
+            const rVal = parseInt(document.getElementById('ctrl-rim').value, 10);
+
+            potHeightRatio = hVal / 100;
+            document.getElementById('val-height').textContent = hVal + '%';
+            document.getElementById('val-belly').textContent = (bVal > 0 ? '+' : '') + bVal;
+            document.getElementById('val-rim').textContent = (rVal > 0 ? '+' : '') + rVal;
+
+            const deltaBelly = (bVal - lastBellyVal) * 0.0035;
+            const deltaRim = (rVal - lastRimVal) * 0.004;
+
+            for (let i = 0; i < NUM_SEGMENTS; i++) {
+                const t = i / (NUM_SEGMENTS - 1);
+                const bellyWeight = Math.sin(t * Math.PI);
+                const rimWeight = Math.pow(t, 2.5);
+                currentRadii[i] = Math.max(0.16, Math.min(0.78, currentRadii[i] + deltaBelly * bellyWeight + deltaRim * rimWeight));
+            }
+
+            lastBellyVal = bVal;
+            lastRimVal = rVal;
+            updateDimensionsBadge();
+        }
+
+        function selectGlaze(glazeKey) {
+            currentGlaze = glazeKey;
+            document.querySelectorAll('.glaze-btn').forEach(btn => {
+                if (btn.dataset.glaze === glazeKey) {
+                    btn.classList.add('ring-2', 'ring-[#C2592A]');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-[#C2592A]');
+                }
+            });
+        }
+
+        function updateDimensionsBadge() {
+            const cmHeight = (potHeightRatio * 26).toFixed(1);
+            const topRadius = currentRadii[NUM_SEGMENTS - 1];
+            const cmRim = (topRadius * 28).toFixed(1);
+            document.getElementById('pot-dimensions-badge').textContent = `高 ${cmHeight}cm / 口徑 ${cmRim}cm`;
+        }
+
+        // 繪製手工拼貼陶器 (紅褐粗陶邊框 + 點點落灰 + 手繪斜線陰影)
+        function drawArtisticPottery(ctx, width, height, radii, heightRatio, glazeKey, spinPhase = 0, showWheelBase = true) {
+            if (!width || !height || width <= 10 || height <= 10 || !radii || radii.length === 0) return;
+
+            const palette = GLAZE_PALETTES[glazeKey] || GLAZE_PALETTES.celadon;
+            const cx = width / 2;
+            const baseY = height * 0.84;
+            const maxPotH = height * 0.66;
+            const potH = maxPotH * heightRatio;
+            const topY = baseY - potH;
+            const maxHalfW = width * 0.36;
+
+            ctx.save();
+
+            // 1. 底部轆轤木質轉盤
+            if (showWheelBase) {
+                ctx.fillStyle = '#D6CEBF';
+                ctx.strokeStyle = '#8C7F6A';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(cx, baseY + 12, Math.max(1, width * 0.34), 18, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#8C3B19';
+                for (let k = 0; k < 8; k++) {
+                    const ang = spinPhase + (k * Math.PI) / 4;
+                    const rx = cx + Math.cos(ang) * (width * 0.28);
+                    const ry = baseY + 12 + Math.sin(ang) * 13;
+                    ctx.beginPath();
+                    ctx.arc(rx, ry, 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // 計算左右輪廓座標
+            const leftPts = [];
+            const rightPts = [];
+            for (let i = 0; i < radii.length; i++) {
+                const t = i / (radii.length - 1);
+                const y = baseY - t * potH;
+                const handWobble = Math.sin(i * 1.9 + spinPhase * 0.5) * 1.8;
+                const halfW = Math.max(4, radii[i] * maxHalfW + handWobble);
+                leftPts.push({ x: cx - halfW, y });
+                rightPts.push({ x: cx + halfW, y });
+            }
+
+            const topHalfW = Math.max(4, (rightPts[rightPts.length - 1].x - leftPts[leftPts.length - 1].x) / 2);
+            const botHalfW = Math.max(4, (rightPts[0].x - leftPts[0].x) / 2);
+
+            // 2. 器身封閉路徑
+            ctx.beginPath();
+            ctx.moveTo(leftPts[0].x, leftPts[0].y);
+            for (let i = 1; i < leftPts.length; i++) {
+                ctx.lineTo(leftPts[i].x, leftPts[i].y);
+            }
+            ctx.ellipse(cx, topY, topHalfW, Math.max(4, topHalfW * 0.16), 0, Math.PI, 0, false);
+            for (let i = rightPts.length - 1; i >= 0; i--) {
+                ctx.lineTo(rightPts[i].x, rightPts[i].y);
+            }
+            ctx.ellipse(cx, baseY, botHalfW, Math.max(4, botHalfW * 0.14), 0, 0, Math.PI, false);
+            ctx.closePath();
+
+            // 3. 主釉色與內部點點/斜線質感
+            ctx.save();
+            ctx.clip();
+
+            const grad = ctx.createLinearGradient(cx - maxHalfW, topY, cx + maxHalfW, baseY);
+            grad.addColorStop(0, palette.highlight);
+            grad.addColorStop(0.5, palette.base);
+            grad.addColorStop(1, palette.shadow);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // 手工斜線筆觸陰影 (還原參考圖片的排線質感)
+            ctx.strokeStyle = palette.shadow;
+            ctx.lineWidth = 1.4;
+            ctx.globalAlpha = 0.25;
+            for (let sy = topY; sy < baseY; sy += 7) {
+                ctx.beginPath();
+                ctx.moveTo(cx + maxHalfW * 0.05, sy);
+                ctx.lineTo(cx + maxHalfW * 0.95, sy + 14);
+                ctx.stroke();
+            }
+
+            // 礦物落灰與半色調網點
+            ctx.globalAlpha = 0.55;
+            for (let i = 0; i < 65; i++) {
+                const seed1 = Math.sin(i * 12.9898) * 43758.5453;
+                const seed2 = Math.cos(i * 78.233) * 29183.1234;
+                const fx = (seed1 - Math.floor(seed1));
+                const fy = (seed2 - Math.floor(seed2));
+                const dotX = cx - maxHalfW * 0.85 + fx * maxHalfW * 1.7;
+                const dotY = topY + fy * potH;
+                ctx.fillStyle = i % 3 === 0 ? palette.speckle2 : palette.speckle1;
+                ctx.beginPath();
+                ctx.arc(dotX, dotY, (i % 3) * 0.9 + 1.1, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // 4. 器口內部深色陰影
+            ctx.fillStyle = palette.shadow;
+            ctx.beginPath();
+            ctx.ellipse(cx, topY, Math.max(3, topHalfW * 0.88), Math.max(3, topHalfW * 0.13), 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 5. 紅褐色粗陶雙重手繪外輪廓描邊
+            ctx.strokeStyle = palette.stroke;
+            ctx.lineWidth = Math.max(3.5, width * 0.011);
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+
+            for (let pass = 0; pass < 2; pass++) {
+                const offset = pass === 0 ? 0 : 1.2;
+                ctx.beginPath();
+                ctx.moveTo(leftPts[0].x - offset, leftPts[0].y);
+                for (let i = 1; i < leftPts.length; i++) {
+                    const jitter = Math.sin(i * 3.1 + pass) * 1.1;
+                    ctx.lineTo(leftPts[i].x + jitter, leftPts[i].y);
+                }
+                ctx.ellipse(cx, topY, topHalfW, Math.max(4, topHalfW * 0.16), 0, Math.PI, 0, false);
+                for (let i = rightPts.length - 1; i >= 0; i--) {
+                    const jitter = Math.cos(i * 2.7 + pass) * 1.1;
+                    ctx.lineTo(rightPts[i].x + jitter, rightPts[i].y);
+                }
+                ctx.ellipse(cx, baseY, botHalfW, Math.max(4, botHalfW * 0.14), 0, 0, Math.PI, false);
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        }
+
+        function resizePotteryCanvas() {
+            const canvas = document.getElementById('pottery-canvas');
+            const wrapper = document.getElementById('canvas-wrapper');
+            if (!canvas || !wrapper) return;
+            const rect = wrapper.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+        }
+
+        function animateWheelLoop() {
+            const canvas = document.getElementById('pottery-canvas');
+            if (canvas && document.getElementById('page-wheel').classList.contains('active')) {
+                if (canvas.width === 0 || canvas.height === 0) {
+                    resizePotteryCanvas();
+                }
+                const ctx = canvas.getContext('2d');
+                const dpr = window.devicePixelRatio || 1;
+                const w = canvas.width / dpr;
+                const h = canvas.height / dpr;
+
+                if (w > 10 && h > 10) {
+                    ctx.save();
+                    ctx.scale(dpr, dpr);
+                    ctx.clearRect(0, 0, w, h);
+
+                    ctx.strokeStyle = 'rgba(194, 89, 42, 0.14)';
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(w / 2, h * 0.1);
+                    ctx.lineTo(w / 2, h * 0.9);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    wheelAngle += isDraggingClay ? 0.06 : 0.025;
+                    drawArtisticPottery(ctx, w, h, currentRadii, potHeightRatio, currentGlaze, wheelAngle, true);
+                    ctx.restore();
+                }
+            }
+            requestAnimationFrame(animateWheelLoop);
+        }
+
+        /* ========================================================================
+           5. 滑鼠與觸控捏陶互動 + 審美之眼評分
+           ======================================================================== */
+        function initWheelInteraction() {
+            const canvas = document.getElementById('pottery-canvas');
+            if (!canvas) return;
+
+            const getPos = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: clientX - rect.left, y: clientY - rect.top, w: rect.width, h: rect.height };
+            };
+
+            const startDrag = (e) => {
+                isDraggingClay = true;
+                lastPointerPos = getPos(e);
+                document.getElementById('wheel-status-text').textContent = '雙手塑形中 · 左右推拉調整器腹，上下提拉高低';
+            };
+
+            const moveDrag = (e) => {
+                if (!isDraggingClay || !lastPointerPos) return;
+                if (e.cancelable) e.preventDefault();
+                const pos = getPos(e);
+                const dx = pos.x - lastPointerPos.x;
+                const dy = pos.y - lastPointerPos.y;
+
+                // 上下拖曳調整器物高低
+                potHeightRatio = Math.max(0.35, Math.min(0.92, potHeightRatio - (dy / pos.h) * 0.85));
+                document.getElementById('ctrl-height').value = Math.round(potHeightRatio * 100);
+                document.getElementById('val-height').textContent = Math.round(potHeightRatio * 100) + '%';
+
+                // 計算游標對應到陶土的哪一高度區段
+                const baseY = pos.h * 0.84;
+                const potH = pos.h * 0.66 * potHeightRatio;
+                const relY = Math.max(0, Math.min(1, (baseY - pos.y) / Math.max(1, potH)));
+                const targetIdx = relY * (NUM_SEGMENTS - 1);
+
+                // 判斷游標在中心線左側還是右側，決定向內壓或向外擴
+                const isRightSide = pos.x >= pos.w / 2;
+                const radialDelta = (isRightSide ? dx : -dx) / (pos.w * 0.36) * 0.65;
+
+                for (let i = 0; i < NUM_SEGMENTS; i++) {
+                    const dist = Math.abs(i - targetIdx);
+                    if (dist < 4.5) {
+                        const influence = Math.cos((dist / 4.5) * (Math.PI / 2));
+                        currentRadii[i] = Math.max(0.16, Math.min(0.78, currentRadii[i] + radialDelta * influence));
+                    }
+                }
+
+                updateDimensionsBadge();
+                lastPointerPos = pos;
+            };
+
+            const endDrag = () => {
+                isDraggingClay = false;
+                lastPointerPos = null;
+                document.getElementById('wheel-status-text').textContent = '轉盤運轉中 · 請按住陶土左右推拉或上下提拉';
+            };
+
+            canvas.addEventListener('mousedown', startDrag);
+            window.addEventListener('mousemove', moveDrag);
+            window.addEventListener('mouseup', endDrag);
+
+            canvas.addEventListener('touchstart', startDrag, { passive: true });
+            canvas.addEventListener('touchmove', moveDrag, { passive: false });
+            window.addEventListener('touchend', endDrag);
+        }
+
+        function evaluatePottery() {
+            let diffSum = 0;
+            for (let i = 1; i < currentRadii.length; i++) {
+                diffSum += Math.abs(currentRadii[i] - currentRadii[i - 1]);
+            }
+            const balanceScore = Math.max(68, Math.min(99, Math.round(100 - diffSum * 42)));
+
+            const avgR = currentRadii.reduce((a, b) => a + b, 0) / currentRadii.length;
+            const ratioDiff = Math.abs((potHeightRatio / Math.max(0.2, avgR)) - 1.65);
+            const proportionScore = Math.max(70, Math.min(99, Math.round(98 - ratioDiff * 14)));
+
+            const glazeScore = Math.floor(86 + Math.random() * 13);
+            const totalScore = Math.round(balanceScore * 0.4 + proportionScore * 0.35 + glazeScore * 0.25);
+
+            let rank = 'B';
+            let title = '質樸日常 · 手作陶器';
+            let comment = '器型保有濃厚的指尖捏塑痕跡，紅褐粗陶邊緣與點點釉色自然交融，適合盛裝日常茶湯。';
+
+            if (totalScore >= 95) {
+                rank = 'SS';
+                title = '匠心絕品 · 窯變藝術器';
+                comment = '審美之眼為之驚豔！器身比例契合黃金韻律，提拉線條一氣呵成，網點落灰與礦物釉色宛如天成。';
+            } else if (totalScore >= 89) {
+                rank = 'S';
+                title = '溫潤雅器 · 收藏級手作';
+                comment = '器腹弧度飽滿流暢，口沿收放俐落有致，高溫窯燒後的釉層厚度與手工網點質感極具藝術氣息。';
+            } else if (totalScore >= 82) {
+                rank = 'A';
+                title = '恬靜良作 · 侘寂風器皿';
+                comment = '整體重心穩健，帶有不對稱的侘寂手工韻味，紅褐陶胎邊緣清晰，是一只耐看的日常器物。';
+            } else if (totalScore < 75) {
+                rank = 'C';
+                title = '率性初坯 · 實驗性陶作';
+                comment = '造型充滿大膽且自由的實驗張力，若在拉坯時放慢推拉速度，能讓器壁曲線更加和諧。';
+            }
+
+            return { totalScore, rank, title, comment, balanceScore, proportionScore, glazeScore };
+        }
+
+        function fireInKiln() {
+            triggerComicDotFlash();
+            const res = evaluatePottery();
+
+            document.getElementById('result-title').textContent = res.title;
+            document.getElementById('result-score-text').textContent = `綜合美學評分：${res.totalScore} 分`;
+            document.getElementById('result-rank-badge').textContent = res.rank;
+            document.getElementById('result-comment').textContent = res.comment;
+            document.getElementById('metric-balance').textContent = res.balanceScore + '%';
+            document.getElementById('metric-proportion').textContent = res.proportionScore + '%';
+            document.getElementById('metric-glaze').textContent = res.glazeScore + '%';
+
+            const card = document.getElementById('kiln-result-card');
+            card.classList.remove('hidden');
+            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            const sigInput = document.getElementById('potter-signature').value.trim();
+            const signature = sigInput || `無名陶人 · ${GLAZE_PALETTES[currentGlaze].name}`;
+            const now = new Date();
+            const timestamp = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            const newRecord = {
+                id: 'pot-' + Date.now(),
+                signature,
+                timestamp,
+                radii: [...currentRadii],
+                heightRatio: potHeightRatio,
+                glaze: currentGlaze,
+                rank: res.rank,
+                score: res.totalScore,
+                title: res.title,
+                comment: res.comment
+            };
+
+            potteryRecords.unshift(newRecord);
+            selectedExportId = newRecord.id;
+            saveRecordsToStorage();
+            renderHomeCollage();
+            showToast(`窯燒出爐！獲得 ${res.rank} 級評價，已同步展示於首頁拼貼集`, '🔥');
+        }
+
+        /* ========================================================================
+           6. 首頁四格拼貼採集、第三頁字跡紀錄與第四頁拼貼明信片匯出
+           ======================================================================== */
+        function loadRecordsFromStorage() {
+            try {
+                const raw = localStorage.getItem('online_pottery_records_v1');
+                if (raw) {
+                    potteryRecords = JSON.parse(raw);
+                }
+            } catch (e) {
+                potteryRecords = [];
+            }
+
+            if (!potteryRecords || potteryRecords.length === 0) {
+                potteryRecords = [
+                    {
+                        id: 'demo-1',
+                        signature: '晨光茶席 · 林',
+                        timestamp: '2026/12/17 10:24',
+                        radii: [0.28, 0.30, 0.34, 0.39, 0.44, 0.48, 0.51, 0.53, 0.54, 0.54, 0.53, 0.51, 0.48, 0.45, 0.42, 0.40, 0.39, 0.40, 0.42, 0.44],
+                        heightRatio: 0.62,
+                        glaze: 'celadon',
+                        rank: 'S',
+                        score: 92,
+                        title: '溫潤雅器 · 收藏級手作',
+                        comment: '器腹弧度飽滿流暢，口沿收放俐落有致，粉青網點釉色展現靜謐的無印日常美學。'
+                    },
+                    {
+                        id: 'demo-2',
+                        signature: '秋日落灰花器',
+                        timestamp: '2026/12/16 19:45',
+                        radii: [0.32, 0.36, 0.42, 0.48, 0.52, 0.53, 0.50, 0.45, 0.38, 0.31, 0.25, 0.21, 0.19, 0.18, 0.18, 0.19, 0.20, 0.21, 0.23, 0.25],
+                        heightRatio: 0.82,
+                        glaze: 'ochre',
+                        rank: 'SS',
+                        score: 96,
+                        title: '匠心絕品 · 窯變藝術器',
+                        comment: '長頸比例修長優雅，柴燒落灰點點交錯於紅褐粗陶邊緣，極具雕塑與拼貼藝術感。'
+                    }
+                ];
+            }
+            selectedExportId = potteryRecords[0].id;
+        }
+
+        function saveRecordsToStorage() {
+            try {
+                localStorage.setItem('online_pottery_records_v1', JSON.stringify(potteryRecords));
+            } catch (e) {}
+        }
+
+        // 首頁「POTTERY COLLAGE // 器物手繪採集」：只放做完的陶，固定四格
+        function renderHomeCollage() {
+            const container = document.getElementById('home-pottery-collage');
+            if (!container) return;
+            container.innerHTML = '';
+
+            // 只取最新完成的前 4 件作品
+            const completedTop4 = potteryRecords.slice(0, 4);
+
+            for (let i = 0; i < 4; i++) {
+                const rec = completedTop4[i];
+                const slot = document.createElement('div');
+
+                if (rec) {
+                    slot.className = 'bg-white p-3 border border-[#E6E2D8] flex flex-col items-center relative group cursor-pointer hover:border-[#C2592A] transition';
+                    slot.title = '點擊前往典藏匯出此作品';
+                    slot.onclick = () => selectAndGoExport(rec.id);
+
+                    slot.innerHTML = `
+                        <span class="absolute top-1.5 right-1.5 text-[10px] font-serif font-bold text-[#C2592A] border border-[#C2592A]/60 px-1 rounded bg-[#F7F5F0]">${rec.rank}</span>
+                        <canvas id="home-pot-canvas-${i}" width="160" height="160" class="w-24 h-24"></canvas>
+                        <span class="text-xs text-[#363431] font-medium mt-1.5 tracking-wider truncate w-full text-center">${rec.signature}</span>
+                    `;
+                    container.appendChild(slot);
+
+                    const canvas = document.getElementById(`home-pot-canvas-${i}`);
+                    if (canvas) {
+                        drawArtisticPottery(canvas.getContext('2d'), 160, 160, rec.radii, rec.heightRatio, rec.glaze, 0.35, false);
+                    }
+                } else {
+                    // 未滿四件時，保留極簡空白格等待出爐
+                    slot.className = 'bg-white/60 p-3 border border-dashed border-[#DCD7CD] flex flex-col items-center justify-center min-h-[138px] cursor-pointer hover:border-[#C2592A] transition';
+                    slot.onclick = () => navigateTo('page-wheel');
+                    slot.innerHTML = `
+                        <span class="text-xs text-[#A39E93] tracking-widest mb-1">0${i + 1}</span>
+                        <span class="text-[11px] text-[#757068] tracking-wider">尚待窯燒出爐</span>
+                        <span class="text-[10px] text-[#C2592A] mt-1">+ 前往拉坯</span>
+                    `;
+                    container.appendChild(slot);
+                }
+            }
+        }
+
+        function renderJournalList() {
+            const container = document.getElementById('journal-list');
+            const badge = document.getElementById('journal-count-badge');
+            if (!container) return;
+
+            badge.textContent = `共收錄 ${potteryRecords.length} 件作品紀錄`;
+            container.innerHTML = '';
+
+            potteryRecords.forEach((rec) => {
+                const card = document.createElement('div');
+                card.className = 'collage-card p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-6';
+                card.innerHTML = `
+                    <div class="w-28 h-28 shrink-0 bg-[#FAF8F5] border border-[#E6E2D8] rounded flex items-center justify-center">
+                        <canvas id="thumb-${rec.id}" width="180" height="180" class="w-24 h-24"></canvas>
+                    </div>
+                    <div class="flex-1 w-full">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-mono text-[#757068] bg-[#F7F5F0] px-2.5 py-0.5 border border-[#E6E2D8]">🕒 ${rec.timestamp}</span>
+                            <span class="text-xs font-bold text-[#C2592A]">鑑定等級：${rec.rank} 級（${rec.score} 分）</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-[#363431] mb-1">器底字跡落款：「${rec.signature}」</h3>
+                        <p class="text-xs text-[#757068] mb-2">${rec.title} · 釉色：${GLAZE_PALETTES[rec.glaze]?.name || '手工釉'}</p>
+                        <p class="text-xs text-[#59544D] leading-relaxed bg-[#F7F5F0]/70 p-3 rounded border border-[#E6E2D8]">${rec.comment}</p>
+                    </div>
+                    <div class="shrink-0">
+                        <button onclick="selectAndGoExport('${rec.id}')" class="muji-btn text-xs">
+                            匯出此作圖片 →
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+
+                const thumbCanvas = document.getElementById(`thumb-${rec.id}`);
+                if (thumbCanvas) {
+                    const tctx = thumbCanvas.getContext('2d');
+                    drawArtisticPottery(tctx, 180, 180, rec.radii, rec.heightRatio, rec.glaze, 0.4, false);
+                }
+            });
+        }
+
+        function selectAndGoExport(id) {
+            selectedExportId = id;
+            navigateTo('page-gallery');
+        }
+
+        function renderGalleryPage() {
+            const grid = document.getElementById('gallery-selector-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            potteryRecords.forEach((rec) => {
+                const isSelected = rec.id === selectedExportId;
+                const item = document.createElement('button');
+                item.className = `p-2 bg-[#FAF8F5] border rounded flex flex-col items-center cursor-pointer transition ${isSelected ? 'border-[#C2592A] ring-2 ring-[#C2592A]/40' : 'border-[#DCD7CD] hover:border-[#C2592A]'}`;
+                item.onclick = () => {
+                    selectedExportId = rec.id;
+                    renderGalleryPage();
+                };
+                item.innerHTML = `
+                    <canvas id="sel-thumb-${rec.id}" width="120" height="120" class="w-16 h-16 mb-1"></canvas>
+                    <span class="text-[10px] font-bold text-[#363431] truncate w-full text-center">${rec.signature}</span>
+                    <span class="text-[9px] text-[#C2592A]">${rec.rank} 級</span>
+                `;
+                grid.appendChild(item);
+
+                const c = document.getElementById(`sel-thumb-${rec.id}`);
+                if (c) {
+                    drawArtisticPottery(c.getContext('2d'), 120, 120, rec.radii, rec.heightRatio, rec.glaze, 0.3, false);
+                }
+            });
+
+            renderExportPostcard();
+        }
+
+        function renderExportPostcard() {
+            const canvas = document.getElementById('export-postcard-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            const record = potteryRecords.find(r => r.id === selectedExportId) || potteryRecords[0];
+            if (!record) return;
+
+            document.getElementById('export-target-name').textContent = `目前選取：${record.signature}`;
+
+            // 1. 方格和紙背景
+            ctx.fillStyle = '#F7F5F0';
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.strokeStyle = '#E6E2D8';
+            ctx.lineWidth = 1.5;
+            for (let x = 0; x <= w; x += 32) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, h);
+                ctx.stroke();
+            }
+            for (let y = 0; y <= h; y += 32) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
+                ctx.stroke();
+            }
+
+            // 2. 半色調網點裝飾
+            ctx.fillStyle = 'rgba(194, 89, 42, 0.14)';
+            for (let x = 24; x < w; x += 36) {
+                for (let y = 24; y < h; y += 36) {
+                    ctx.beginPath();
+                    ctx.arc(x, y, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // 3. 頂部手工拼貼色塊裝飾
+            if (document.getElementById('toggle-roof-art').checked) {
+                ctx.fillStyle = '#C2592A';
+                ctx.beginPath();
+                ctx.moveTo(90, 110);
+                ctx.lineTo(130, 48);
+                ctx.lineTo(670, 48);
+                ctx.lineTo(710, 110);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#4E6E4F';
+                for (let row = 0; row < 2; row++) {
+                    for (let col = 0; col < 12; col++) {
+                        ctx.fillRect(145 + col * 43, 58 + row * 24, 30, 16);
+                    }
+                }
+            }
+
+            // 4. 中央主陶器
+            ctx.save();
+            ctx.translate(0, 40);
+            drawArtisticPottery(ctx, w, h * 0.72, record.radii, record.heightRatio, record.glaze, 0.35, false);
+            ctx.restore();
+
+            // 5. 右上等級紅印章
+            if (document.getElementById('toggle-rank-stamp').checked) {
+                ctx.save();
+                ctx.translate(650, 210);
+                ctx.rotate(-0.12);
+                ctx.fillStyle = 'rgba(255,255,255,0.92)';
+                ctx.strokeStyle = '#C2592A';
+                ctx.lineWidth = 6;
+                ctx.fillRect(-52, -52, 104, 104);
+                ctx.strokeRect(-52, -52, 104, 104);
+                ctx.fillStyle = '#C2592A';
+                ctx.font = 'bold 54px "Noto Serif TC", serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(record.rank, 0, 4);
+                ctx.restore();
+            }
+
+            // 6. 左下無印風格資料卡
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(48, 725, 704, 225);
+            ctx.strokeStyle = '#DCD7CD';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(48, 725, 704, 225);
+
+            ctx.fillStyle = '#363431';
+            ctx.font = 'bold 34px "Noto Serif TC", serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('線上捏陶 · 手作陶器典藏卡', 80, 782);
+
+            ctx.fillStyle = '#C2592A';
+            ctx.font = 'bold 22px "Noto Sans TC", sans-serif';
+            ctx.fillText(`字跡落款：${record.signature}   |   評級：${record.rank} 級（${record.score}分）`, 80, 825);
+
+            const customNote = document.getElementById('postcard-note').value || '';
+            ctx.fillStyle = '#59544D';
+            ctx.font = '20px "Noto Sans TC", sans-serif';
+            ctx.fillText(customNote, 80, 868);
+
+            ctx.fillStyle = '#757068';
+            ctx.font = '18px monospace';
+            ctx.fillText(`出爐時間：${record.timestamp}   ·   ONLINE POTTERY STUDIO`, 80, 915);
+        }
+
+        function downloadPostcardImage() {
+            const canvas = document.getElementById('export-postcard-canvas');
+            if (!canvas) return;
+            const link = document.createElement('a');
+            link.download = `線上捏陶_典藏明信片_${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('陶器拼貼明信片已儲存為 PNG 圖片', '📥');
+        }
+
+        // 匯出純粹透明背景的陶器本體 PNG
+        function downloadTransparentPotteryPNG() {
+            const record = potteryRecords.find(r => r.id === selectedExportId) || potteryRecords[0];
+            if (!record) return;
+
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 800;
+            tempCanvas.height = 800;
+            const tctx = tempCanvas.getContext('2d');
+
+            // 保持畫布透明，僅繪製用戶捏製的陶器本體
+            drawArtisticPottery(tctx, 800, 800, record.radii, record.heightRatio, record.glaze, 0.35, false);
+
+            const link = document.createElement('a');
+            const safeName = record.signature.replace(/[\\/:*?"<>|]/g, '_');
+            link.download = `線上捏陶_${safeName}_去背陶器.png`;
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+            showToast('已下載透明背景的純陶器 PNG 圖檔', '✨');
+        }
+
+        function copyShareSummary() {
+            const record = potteryRecords.find(r => r.id === selectedExportId) || potteryRecords[0];
+            if (!record) return;
+            const text = `【線上捏陶 · 窯燒鑑定】\n作品落款：${record.signature}\n鑑定等級：${record.rank} 級（${record.score} 分）\n窯師之眼評語：${record.comment}\n出爐時間：${record.timestamp}`;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('已複製作品鑑賞紀錄文字至剪貼簿', '📋');
+        }
+
+        function clearCustomRecords() {
+            localStorage.removeItem('online_pottery_records_v1');
+            loadRecordsFromStorage();
+            renderHomeCollage();
+            renderGalleryPage();
+            showToast('已重置為預設示範典藏紀錄', '↺');
+        }
+
+        /* ========================================================================
+           7. 視窗載入啟動所有模組
+           ======================================================================== */
+        window.onload = function () {
+            initKilnIntro();
+            initPotteryShape();
+            updateDimensionsBadge();
+            initWheelInteraction();
+            loadRecordsFromStorage();
+            renderHomeCollage();
+            resizePotteryCanvas();
+            window.addEventListener('resize', resizePotteryCanvas);
+            animateWheelLoop();
+        };
+    </script>
+</body>
+</html>
